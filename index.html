@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유럽 여행 마스터 플래너 - 입력 폼</title>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white max-w-xl w-full rounded-2xl shadow-xl p-8 space-y-6">
+        
+        <!-- 헤더 영역 -->
+        <div class="text-center space-y-2">
+            <div class="inline-block p-3 bg-emerald-100 rounded-full text-emerald-600 mb-2">
+                <i class="fa-solid fa-map-location-dot text-3xl"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-800">유럽 여행 마스터 플래너</h1>
+            <p class="text-slate-500">여행의 시작과 끝, 그리고 경로를 설계하세요.</p>
+        </div>
+
+        <!-- 입력 폼 영역 -->
+        <form id="travelForm" class="bg-slate-50 p-6 rounded-xl border border-slate-100 space-y-5" onsubmit="handleSubmit(event)">
+            
+            <!-- 1. 동적 경로 설정 (City & Nights) -->
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <label class="block text-sm font-semibold text-slate-700">여행 경로 및 일정 (도시 - 박)</label>
+                    <span id="totalNightsBadge" class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">
+                        총 0박 1일
+                    </span>
+                </div>
+                
+                <!-- 경로 리스트가 렌더링될 컨테이너 -->
+                <div id="routeContainer" class="space-y-2"></div>
+
+                <!-- 도시 추가 버튼 -->
+                <button type="button" onclick="addRouteStep()" class="mt-2 w-full py-2 border-2 border-dashed border-slate-300 text-slate-500 rounded-lg hover:border-emerald-500 hover:text-emerald-600 hover:bg-emerald-50 transition-all text-sm font-medium flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-plus"></i> 도시 추가하기
+                </button>
+            </div>
+
+            <!-- 2. 일정 및 인원 -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">여행 시작일</label>
+                    <input type="date" id="startDate" name="startDate" required class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-800">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">인원/구성</label>
+                    <input type="text" name="people" placeholder="예: 30대 신혼부부" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+            </div>
+
+            <!-- 3. 공항 정보 -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">출발 공항</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-plane-departure absolute left-3 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" name="departure" placeholder="예: 인천(ICN)" class="w-full pl-9 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">도착 공항 (귀국)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-plane-arrival absolute left-3 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" name="arrival" placeholder="예: 인천(ICN)" class="w-full pl-9 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. 스타일 및 예산 -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">여행 스타일</label>
+                <input type="text" name="style" placeholder="예: 휴양 & 미식, 빡빡하지 않게" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">예산 수준</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-2 text-slate-400 text-sm">₩</span>
+                    <input type="text" name="budget" placeholder="예: 인당 500만원" class="w-full pl-7 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+            </div>
+
+        </form>
+
+        <!-- 제출 버튼 -->
+        <button onclick="document.getElementById('travelForm').dispatchEvent(new Event('submit'))" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition-all shadow-lg hover:shadow-emerald-200 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-briefcase"></i>
+            마스터 플랜 생성하기
+        </button>
+
+        <!-- JSON 결과 영역 (숨김 상태로 시작) -->
+        <div id="resultContainer" class="hidden mt-6 bg-slate-900 rounded-xl p-5 border border-slate-700 shadow-inner relative">
+            <div class="flex justify-between items-center mb-3 pb-3 border-b border-slate-700">
+                <span class="text-sm font-bold text-slate-300">JSON 데이터 출력</span>
+                <button type="button" onclick="copyToClipboard()" class="text-xs bg-slate-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                    <i class="fa-regular fa-copy"></i> 복사하기
+                </button>
+            </div>
+            <pre id="jsonOutput" class="text-xs text-emerald-400 font-mono overflow-x-auto whitespace-pre-wrap break-all max-h-60 overflow-y-auto"></pre>
+        </div>
+
+    </div>
+
+    <!-- JavaScript 로직 -->
+    <script>
+        // 초기 경로 데이터
+        let routeSteps = [
+            { id: Date.now(), city: '리스본', nights: 2 },
+            { id: Date.now() + 1, city: '포르투', nights: 3 }
+        ];
+
+        const container = document.getElementById('routeContainer');
+        const totalBadge = document.getElementById('totalNightsBadge');
+
+        // 경로 리스트 렌더링 함수
+        function renderRoutes() {
+            container.innerHTML = '';
+            let totalNights = 0;
+
+            routeSteps.forEach((step, index) => {
+                const nights = parseInt(step.nights) || 0;
+                totalNights += nights;
+
+                const row = document.createElement('div');
+                row.className = 'flex gap-2 items-center';
+                row.innerHTML = `
+                    <div class="flex items-center justify-center w-6 h-6 rounded-full bg-slate-200 text-xs font-bold text-slate-500 flex-shrink-0">
+                        ${index + 1}
+                    </div>
+                    <input 
+                        type="text" 
+                        value="${step.city}" 
+                        oninput="updateStep(${step.id}, 'city', this.value)"
+                        placeholder="도시명"
+                        class="flex-1 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm"
+                    >
+                    <div class="flex items-center gap-1">
+                        <input 
+                            type="number" 
+                            min="1"
+                            value="${step.nights}" 
+                            oninput="updateStep(${step.id}, 'nights', this.value)"
+                            class="w-16 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm text-center"
+                        >
+                        <span class="text-sm text-slate-500">박</span>
+                    </div>
+                    <div class="w-8 flex justify-center">
+                    ${routeSteps.length > 1 ? `
+                        <button type="button" onclick="removeRouteStep(${step.id})" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    ` : ''}
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            // 총 박수 업데이트
+            totalBadge.textContent = `총 ${totalNights}박 ${totalNights + 1}일`;
+        }
+
+        // 경로 추가
+        function addRouteStep() {
+            routeSteps.push({ id: Date.now(), city: '', nights: 1 });
+            renderRoutes();
+        }
+
+        // 경로 삭제
+        function removeRouteStep(id) {
+            if (routeSteps.length > 1) {
+                routeSteps = routeSteps.filter(step => step.id !== id);
+                renderRoutes();
+            }
+        }
+
+        // 데이터 업데이트
+        function updateStep(id, field, value) {
+            routeSteps = routeSteps.map(step => 
+                step.id === id ? { ...step, [field]: value } : step
+            );
+            if (field === 'nights') renderRoutes(); // 박수가 바뀌면 총계도 즉시 업데이트
+        }
+
+        // 폼 제출 핸들러
+        function handleSubmit(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            // 경로 데이터 합치기 (박수는 숫자로 변환)
+            data.route = routeSteps.map(step => ({
+                city: step.city,
+                nights: Number(step.nights)
+            }));
+
+            // JSON 문자열 변환 (들여쓰기 2칸)
+            const jsonString = JSON.stringify(data, null, 2);
+
+            // 결과 영역 표시
+            const resultContainer = document.getElementById('resultContainer');
+            const jsonOutput = document.getElementById('jsonOutput');
+            
+            jsonOutput.textContent = jsonString;
+            resultContainer.classList.remove('hidden');
+            
+            // 결과 영역으로 부드럽게 스크롤
+            resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // 클립보드 복사 함수
+        function copyToClipboard() {
+            const text = document.getElementById('jsonOutput').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            // 복사 완료 버튼 피드백 (선택 사항)
+            const btn = document.querySelector('#resultContainer button');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> 복사됨!';
+            btn.classList.add('bg-emerald-600');
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.classList.remove('bg-emerald-600');
+            }, 2000);
+        }
+
+        // 초기 실행
+        renderRoutes();
+        
+        // 오늘 날짜를 기본값으로 설정
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        document.getElementById('startDate').value = `${yyyy}-${mm}-${dd}`;
+
+    </script>
+</body>
+</html>
